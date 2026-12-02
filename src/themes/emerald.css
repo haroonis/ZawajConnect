@@ -1,0 +1,5 @@
+/* Theme: Emerald Classic */
+@theme {
+  --font-heading: inherit;
+}
+h1, h2, h3 { font-family: var(--font-heading); }

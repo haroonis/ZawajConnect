@@ -1,0 +1,35 @@
+/* Theme: Teal Geometric */
+@import "@fontsource/amiri/400.css";
+@import "@fontsource/amiri/700.css";
+@import "@fontsource/noto-sans/400.css";
+@import "@fontsource/noto-sans/600.css";
+@import "@fontsource/noto-sans/700.css";
+@theme {
+  --color-emerald-50: oklch(97.6% 0.01 195);
+  --color-emerald-100: oklch(94.6% 0.022 195);
+  --color-emerald-200: oklch(89.5% 0.042 195);
+  --color-emerald-300: oklch(82.5% 0.065 195);
+  --color-emerald-400: oklch(73% 0.088 195);
+  --color-emerald-500: oklch(63% 0.1 195);
+  --color-emerald-600: oklch(54% 0.1 195);
+  --color-emerald-700: oklch(46.5% 0.093 195);
+  --color-emerald-800: oklch(39.5% 0.082 195);
+  --color-emerald-900: oklch(33% 0.07 195);
+  --color-emerald-950: oklch(23% 0.052 195);
+  --color-stone-50: oklch(97.6% 0.001 200);
+  --color-stone-100: oklch(94.6% 0.003 200);
+  --color-stone-200: oklch(89.5% 0.005 200);
+  --color-stone-300: oklch(82.5% 0.008 200);
+  --color-stone-400: oklch(73% 0.011 200);
+  --color-stone-500: oklch(63% 0.012 200);
+  --color-stone-600: oklch(54% 0.012 200);
+  --color-stone-700: oklch(46.5% 0.011 200);
+  --color-stone-800: oklch(39.5% 0.01 200);
+  --color-stone-900: oklch(33% 0.008 200);
+  --color-stone-950: oklch(23% 0.006 200);
+  --font-sans: 'Noto Sans', system-ui, sans-serif;
+  --font-heading: 'Amiri', Georgia, serif;
+}
+h1, h2, h3 { font-family: var(--font-heading); }
+main { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%230f766e' stroke-opacity='.09' stroke-width='1.2'%3E%3Crect x='17' y='17' width='30' height='30'/%3E%3Crect x='17' y='17' width='30' height='30' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E"); }
+h1, h2 { letter-spacing: 0 !important; }

@@ -1,0 +1,36 @@
+/* Theme: Modern Minimal */
+@import "@fontsource/manrope/400.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
+@import "@fontsource/manrope/800.css";
+@theme {
+  --color-emerald-50: oklch(97.6% 0.001 95);
+  --color-emerald-100: oklch(94.6% 0.003 95);
+  --color-emerald-200: oklch(89.5% 0.005 95);
+  --color-emerald-300: oklch(82.5% 0.008 95);
+  --color-emerald-400: oklch(73% 0.011 95);
+  --color-emerald-500: oklch(63% 0.012 95);
+  --color-emerald-600: oklch(30% .01 95);
+  --color-emerald-700: oklch(22% .008 95);
+  --color-emerald-800: oklch(20% .008 95);
+  --color-emerald-900: oklch(18% .006 95);
+  --color-emerald-950: oklch(15% .005 95);
+  --color-stone-50: oklch(97.6% 0.001 95);
+  --color-stone-100: oklch(94.6% 0.001 95);
+  --color-stone-200: oklch(89.5% 0.003 95);
+  --color-stone-300: oklch(82.5% 0.004 95);
+  --color-stone-400: oklch(73% 0.005 95);
+  --color-stone-500: oklch(63% 0.006 95);
+  --color-stone-600: oklch(54% 0.006 95);
+  --color-stone-700: oklch(46.5% 0.006 95);
+  --color-stone-800: oklch(39.5% 0.005 95);
+  --color-stone-900: oklch(33% 0.004 95);
+  --color-stone-950: oklch(23% 0.003 95);
+  --font-sans: 'Manrope', system-ui, sans-serif;
+  --font-heading: 'Manrope', system-ui, sans-serif;
+}
+h1, h2, h3 { font-family: var(--font-heading); }
+:root { --radius-xl: .375rem; --radius-2xl: .5rem; }
+.shadow-xl, .shadow-lg { box-shadow: none !important; }
+h1 { letter-spacing: -0.03em !important; }
+.decoration-wavy { text-decoration-style: solid !important; text-decoration-color: oklch(80% .12 85) !important; text-decoration-thickness: 6px; }

@@ -1,0 +1,36 @@
+/* Theme: Rose & Sand */
+@import "@fontsource/lora/500.css";
+@import "@fontsource/lora/600.css";
+@import "@fontsource/lora/700.css";
+@import "@fontsource/nunito-sans/400.css";
+@import "@fontsource/nunito-sans/600.css";
+@import "@fontsource/nunito-sans/700.css";
+@theme {
+  --color-emerald-50: oklch(97.6% 0.012 22);
+  --color-emerald-100: oklch(94.6% 0.026 22);
+  --color-emerald-200: oklch(89.5% 0.05 22);
+  --color-emerald-300: oklch(82.5% 0.078 22);
+  --color-emerald-400: oklch(73% 0.106 22);
+  --color-emerald-500: oklch(63% 0.12 22);
+  --color-emerald-600: oklch(54% 0.12 22);
+  --color-emerald-700: oklch(46.5% 0.112 22);
+  --color-emerald-800: oklch(39.5% 0.098 22);
+  --color-emerald-900: oklch(33% 0.084 22);
+  --color-emerald-950: oklch(23% 0.062 22);
+  --color-stone-50: oklch(97.6% 0.002 55);
+  --color-stone-100: oklch(94.6% 0.004 55);
+  --color-stone-200: oklch(89.5% 0.007 55);
+  --color-stone-300: oklch(82.5% 0.01 55);
+  --color-stone-400: oklch(73% 0.014 55);
+  --color-stone-500: oklch(63% 0.016 55);
+  --color-stone-600: oklch(54% 0.016 55);
+  --color-stone-700: oklch(46.5% 0.015 55);
+  --color-stone-800: oklch(39.5% 0.013 55);
+  --color-stone-900: oklch(33% 0.011 55);
+  --color-stone-950: oklch(23% 0.008 55);
+  --font-sans: 'Nunito Sans', system-ui, sans-serif;
+  --font-heading: 'Lora', Georgia, serif;
+}
+h1, h2, h3 { font-family: var(--font-heading); }
+body, .bg-stone-50 { background-color: oklch(97.5% .014 70) !important; }
+:root { --radius-xl: 1rem; --radius-2xl: 1.5rem; }

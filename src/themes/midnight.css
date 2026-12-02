@@ -1,0 +1,38 @@
+/* Theme: Midnight & Gold */
+@import "@fontsource/playfair-display/600.css";
+@import "@fontsource/playfair-display/700.css";
+@import "@fontsource/source-sans-3/400.css";
+@import "@fontsource/source-sans-3/600.css";
+@import "@fontsource/source-sans-3/700.css";
+@theme {
+  --color-emerald-50: oklch(97.6% 0.009 80);
+  --color-emerald-100: oklch(94.6% 0.02 80);
+  --color-emerald-200: oklch(89.5% 0.038 80);
+  --color-emerald-300: oklch(82.5% 0.058 80);
+  --color-emerald-400: oklch(73% 0.123 75);
+  --color-emerald-500: oklch(63% 0.14 75);
+  --color-emerald-600: oklch(54% 0.12 262);
+  --color-emerald-700: oklch(46.5% 0.112 262);
+  --color-emerald-800: oklch(39.5% 0.098 262);
+  --color-emerald-900: oklch(33% 0.084 262);
+  --color-emerald-950: oklch(23% 0.062 262);
+  --color-stone-50: oklch(97.6% 0.002 260);
+  --color-stone-100: oklch(94.6% 0.004 260);
+  --color-stone-200: oklch(89.5% 0.008 260);
+  --color-stone-300: oklch(82.5% 0.012 260);
+  --color-stone-400: oklch(73% 0.016 260);
+  --color-stone-500: oklch(63% 0.018 260);
+  --color-stone-600: oklch(54% 0.018 260);
+  --color-stone-700: oklch(46.5% 0.017 260);
+  --color-stone-800: oklch(39.5% 0.015 260);
+  --color-stone-900: oklch(33% 0.013 260);
+  --color-stone-950: oklch(23% 0.009 260);
+  --font-sans: 'Source Sans 3', system-ui, sans-serif;
+  --font-heading: 'Playfair Display', Georgia, serif;
+}
+h1, h2, h3 { font-family: var(--font-heading); }
+body { background: linear-gradient(180deg, oklch(97% .012 85) 0%, oklch(98.5% .004 260) 40%); }
+header { background: oklch(23% .07 262) !important; border-color: oklch(76% .13 80) !important; }
+header h1 { color: oklch(92% .06 85) !important; }
+header h1 span { color: oklch(78% .13 80) !important; }
+header button { color: oklch(90% .06 85) !important; background: transparent !important; border-color: oklch(60% .1 80) !important; }

@@ -1,4 +1,4 @@
-import { PLANS, CONSULTATION_TIMES } from '../shared/plans';
+import { PLANS, CONSULTATION_TIMES, FAMILY_OPTIONS, STATUSES } from '../shared/plans';
 
 export interface Env {
   DB: D1Database;
@@ -64,6 +64,12 @@ export function validateApplication(body: any, now = new Date()): Validated | st
   if (!Number.isInteger(age) || age < 18 || age > 99) return 'You must be 18 or over to apply.';
   if (!city || !country) return 'Please enter your city and country.';
   if (!GENDERS.includes(p.gender)) return 'Please choose a gender.';
+  if (!(FAMILY_OPTIONS as readonly string[]).includes(p.family)) return 'Please tell us who you would like involved.';
+  let phone: string | null = null;
+  if (p.phone !== undefined && p.phone !== null && p.phone !== '') {
+    phone = typeof p.phone === 'string' && /^[+\d][\d\s()-]{6,24}$/.test(p.phone.trim()) ? p.phone.trim() : null;
+    if (!phone) return 'Please check your phone number.';
+  }
   if (!SECTS.includes(p.sect) || !RELIGIOSITY.includes(p.religiosity) || !MARITAL.includes(p.maritalStatus))
     return 'Please complete your faith and marital details.';
   if (!bio || words(bio) < 20 || words(bio) > 70) return 'Your bio must be between 20 and 70 words.';
@@ -87,7 +93,7 @@ export function validateApplication(body: any, now = new Date()): Validated | st
     plan,
     slot: slotDate.toISOString(),
     profile: {
-      name, age, gender: p.gender, email, city, country,
+      name, age, gender: p.gender, email, phone, city, country, family: p.family,
       sect: p.sect, religiosity: p.religiosity, maritalStatus: p.maritalStatus, bio,
       preferences: { ageRange: { min, max }, sect, religiosity: rel, maritalStatus: mar },
     },
@@ -150,9 +156,26 @@ function isAdmin(req: Request, env: Env) {
 
 async function listApplications(env: Env) {
   const { results } = await env.DB.prepare(
-    'SELECT id, email, profile, plan, consultation_slot, consent_at, created_at FROM applications ORDER BY consultation_slot',
+    'SELECT id, email, profile, plan, consultation_slot, status, notes, consent_at, created_at FROM applications ORDER BY consultation_slot',
   ).all<any>();
   return json({ applications: results.map((r) => ({ ...r, profile: JSON.parse(r.profile) })) });
+}
+
+async function updateApplication(req: Request, env: Env, id: string) {
+  let body: any;
+  try { body = await req.json(); } catch { return fail(400, 'Invalid request.'); }
+  const sets: string[] = [], vals: unknown[] = [];
+  if (body?.status !== undefined) {
+    if (!(STATUSES as readonly string[]).includes(body.status)) return fail(400, 'Unknown status.');
+    sets.push('status = ?'); vals.push(body.status);
+  }
+  if (body?.notes !== undefined) {
+    if (typeof body.notes !== 'string' || body.notes.length > 5000) return fail(400, 'Notes are too long.');
+    sets.push('notes = ?'); vals.push(body.notes);
+  }
+  if (!sets.length) return fail(400, 'Nothing to update.');
+  const r = await env.DB.prepare(`UPDATE applications SET ${sets.join(', ')} WHERE id = ?`).bind(...vals, id).run();
+  return r.meta.changes ? json({ ok: true }) : fail(404, 'Not found.');
 }
 
 export default {
@@ -169,6 +192,7 @@ export default {
         if (!isAdmin(req, env)) return fail(401, 'Not authorised.');
         if (path === '/api/admin/applications' && m === 'GET') return listApplications(env);
         const del = path.match(/^\/api\/admin\/applications\/([0-9a-f-]{36})$/);
+        if (del && m === 'PATCH') return updateApplication(req, env, del[1]);
         if (del && m === 'DELETE') {
           const r = await env.DB.prepare('DELETE FROM applications WHERE id = ?').bind(del[1]).run();
           return r.meta.changes ? json({ ok: true }) : fail(404, 'Not found.');

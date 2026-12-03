@@ -11,23 +11,37 @@ export const PLANS: Plan[] = [
   {
     title: 'Foundation',
     price: 249,
-    description: 'A focused start to your search with expert guidance.',
-    features: ['Profile Review & Consultation', 'Receive 3 Hand-Picked Matches', '3-Month Service Duration', 'Guided Communication'],
+    description: 'Three considered introductions over three months.',
+    features: ['Personal consultation', '3 hand-picked introductions', '3 months of support', 'Guidance before each family meeting'],
   },
   {
     title: 'Comprehensive',
     price: 399,
-    description: 'Our most popular plan for a thorough and supported search.',
-    features: ['Everything in Foundation', 'Receive 6 Hand-Picked Matches', '6-Month Service Duration', 'Post-Match Feedback Sessions', 'Priority Profile Feature'],
+    description: 'Six introductions over six months, with guidance after each family meeting.',
+    features: ['Everything in Foundation', '6 hand-picked introductions', '6 months of support', 'Feedback after each meeting'],
     popular: true,
   },
   {
-    title: 'Elite',
+    title: 'Private Client',
     price: 799,
-    description: 'A dedicated, premium experience with a personal touch.',
-    features: ['Everything in Comprehensive', 'Dedicated Personal Matchmaker', 'Unlimited Match Introductions', '12-Month Service Duration', 'Direct Wali/Family Coordination'],
+    description: 'A dedicated matchmaker for twelve months, working directly with your family.',
+    features: ['Everything in Comprehensive', 'Your own dedicated matchmaker', 'Introductions for 12 months', 'Direct coordination with your family'],
   },
 ];
 
 // Consultation times offered each day (UK time).
 export const CONSULTATION_TIMES = ['10:00', '11:30', '14:00', '15:30', '17:00'];
+
+export const FAMILY_OPTIONS = ['parents', 'wali', 'self'] as const;
+export type FamilyInvolvement = (typeof FAMILY_OPTIONS)[number];
+export const FAMILY_LABELS: Record<FamilyInvolvement, string> = {
+  parents: 'My parents',
+  wali: 'My wali or a guardian',
+  self: 'Just me for now',
+};
+
+export const STATUSES = ['new', 'consulted', 'proceeding', 'matched', 'closed'] as const;
+export type Status = (typeof STATUSES)[number];
+export const STATUS_LABELS: Record<Status, string> = {
+  new: 'New', consulted: 'Consulted', proceeding: 'Proceeding', matched: 'Matched', closed: 'Closed',
+};

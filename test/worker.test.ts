@@ -20,7 +20,7 @@ function futureSlot(days = 7, time = '10:00') {
 const bio = 'I am a practising Muslim who loves family, reading, volunteering at the local mosque and walking in the countryside. I hope to build a home of kindness, patience and faith together.';
 const application = ({ profile: profileOver, ...over }: Record<string, any> = {}) => ({
   profile: {
-    name: 'Aisha Khan', age: 29, gender: 'Female', email: 'Aisha@Example.com', city: 'Manchester', country: 'UK',
+    name: 'Aisha Khan', age: 29, gender: 'Female', email: 'Aisha@Example.com', phone: '+44 7700 900123', city: 'Manchester', country: 'UK', family: 'parents',
     sect: 'Sunni', religiosity: 'Practicing', maritalStatus: 'Single', bio,
     preferences: { ageRange: { min: 28, max: 36 }, sect: ['Sunni'], religiosity: ['Practicing'], maritalStatus: ['Single'] },
     ...(profileOver ?? {}),
@@ -80,6 +80,9 @@ describe('applications', () => {
     ['under 18', { profile: { age: 17 } }, /18 or over/],
     ['short bio', { profile: { bio: 'Too short.' } }, /20 and 70/],
     ['bad plan', { plan: 'Free' }, /plan/],
+    ['old plan name', { plan: 'Elite' }, /plan/],
+    ['no family choice', { profile: { family: undefined } }, /involved/],
+    ['bad phone', { profile: { phone: 'call me' } }, /phone/],
     ['past slot', { slot: new Date(Date.now() - 86400000).toISOString() }, /hour from now/],
     ['off-menu time', { slot: futureSlot(7, '03:00') }, /not available/],
     ['short password', { password: 'short' }, /8 characters/],
@@ -88,6 +91,10 @@ describe('applications', () => {
     const r = await post('/api/applications', application(over));
     expect(r.status).toBe(400);
     expect(((await r.json()) as any).error).toMatch(msg);
+  });
+
+  it('allows the phone number to be left out', async () => {
+    expect((await post('/api/applications', application({ profile: { phone: '' } }))).status).toBe(201);
   });
 
   it('drops unexpected profile fields', () => {
@@ -115,6 +122,14 @@ describe('organiser API', () => {
     expect(list.applications).toHaveLength(1);
     expect(list.applications[0].profile.name).toBe('Aisha Khan');
     expect(list.applications[0].password_hash).toBeUndefined();
+    expect(list.applications[0].status).toBe('new');
+    expect(list.applications[0].profile.family).toBe('parents');
+    const patch = (body: unknown) => call(`/api/admin/applications/${created.id}`, { method: 'PATCH', headers: { ...auth, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    expect((await patch({ status: 'consulted', notes: 'Lovely call; mother joined.' })).status).toBe(200);
+    expect((await patch({ status: 'sold' })).status).toBe(400);
+    const after: any = await (await call('/api/admin/applications', { headers: auth })).json();
+    expect(after.applications[0]).toMatchObject({ status: 'consulted', notes: 'Lovely call; mother joined.' });
+    expect((await call(`/api/admin/applications/${created.id}`, { method: 'PATCH', body: '{"status":"closed"}' })).status).toBe(401);
     expect((await call(`/api/admin/applications/${created.id}`, { method: 'DELETE', headers: auth })).status).toBe(200);
     expect((await call(`/api/admin/applications/${created.id}`, { method: 'DELETE', headers: auth })).status).toBe(404);
   });

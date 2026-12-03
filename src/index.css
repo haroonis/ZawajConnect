@@ -1,8 +1,44 @@
+@import "@fontsource/cormorant-garamond/400.css";
+@import "@fontsource/cormorant-garamond/500.css";
+@import "@fontsource/cormorant-garamond/500-italic.css";
+@import "@fontsource/jost/300.css";
+@import "@fontsource/jost/400.css";
+@import "@fontsource/jost/500.css";
 @import "tailwindcss";
 
+/* "At Home" design. Olive & Brass colourway; for Damson swap the four marked values. */
+@theme {
+  --color-paper: #f8f4ec;
+  --color-paper2: #f1ebdf;
+  --color-card: #fcfaf5;
+  --color-ink: #24291f;
+  --color-deep: #2e3a2c;       /* Damson: #3d2330 */
+  --color-deep-hover: #243022; /* Damson: #301a26 */
+  --color-soft: #66665a;
+  --color-line: #ddd3c0;
+  --color-brass: #94723b;      /* Damson: #94713f (text-safe brass) */
+  --color-brass-light: #d9c39a;
+  --color-on-deep: #efe8d8;    /* Damson: #f2e8e0 */
+  --color-danger: #9b2c22;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Jost", system-ui, sans-serif;
+}
+
 @layer base {
-  html {
-    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    @apply bg-stone-50 text-stone-800 antialiased;
-  }
+  html { @apply bg-paper text-ink antialiased; font-family: var(--font-sans); font-weight: 300; }
+  body { @apply min-h-screen; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 500; line-height: 1.08; }
+  :focus-visible { outline: 2px solid var(--color-brass); outline-offset: 3px; }
+  ::selection { background: var(--color-brass-light); }
+}
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 bg-deep text-on-deep px-8 py-4 rounded-[2px] text-[15px] font-normal tracking-[.06em] uppercase transition-colors hover:bg-deep-hover disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer; }
+  .btn-quiet { @apply inline-flex items-center gap-2 text-[15px] text-soft hover:text-ink cursor-pointer; }
+  .link { @apply text-[15px] font-normal border-b border-brass pb-0.5 hover:text-brass; }
+  .kicker { @apply text-[13px] tracking-[.1em] uppercase text-brass font-normal; }
+  .field { @apply w-full bg-card border border-line rounded-[3px] px-4 py-3.5 text-[17px] text-ink placeholder:text-soft/60 focus:outline-none focus:border-deep focus:ring-1 focus:ring-deep; }
+  .label { @apply block text-[15px] font-normal text-ink mb-2; }
+  .choice { @apply flex gap-4 items-start w-full text-left bg-card border border-line rounded-[3px] px-5 py-4 cursor-pointer transition-colors hover:border-soft; }
+  .choice[aria-checked="true"], .choice[aria-pressed="true"] { @apply border-deep ring-1 ring-deep; }
 }

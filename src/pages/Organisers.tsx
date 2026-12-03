@@ -7,7 +7,7 @@ interface Application {
   id: string; email: string; plan: string; consultation_slot: string; created_at: string; status: Status; notes: string;
   profile: {
     name: string; age: number; gender: string; phone?: string | null; city: string; country: string; family?: FamilyInvolvement;
-    sect: string; religiosity: string; maritalStatus: string; bio: string;
+    sect: string; sectOther?: string | null; religiosity: string; maritalStatus: string; maritalOther?: string | null; bio: string;
     preferences: { ageRange: { min: number; max: number }; sect: string[]; religiosity: string[]; maritalStatus: string[] };
   };
 }
@@ -128,8 +128,8 @@ const Card: React.FC<{ a: Application; past: boolean; patch: (id: string, c: Par
         </div>
       </div>
       <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-1 text-[15px] mt-4 border-t border-line pt-4">
-        <div><dt className="inline text-soft">Faith: </dt><dd className="inline">{p.sect}, {uk(p.religiosity).toLowerCase()}</dd></div>
-        <div><dt className="inline text-soft">Marital history: </dt><dd className="inline">{p.maritalStatus === 'Single' ? 'Never married' : p.maritalStatus}</dd></div>
+        <div><dt className="inline text-soft">Faith: </dt><dd className="inline">{p.sect === 'Other' && p.sectOther ? `Other: ${p.sectOther}` : p.sect}, {uk(p.religiosity).toLowerCase()}</dd></div>
+        <div><dt className="inline text-soft">Marital status: </dt><dd className="inline">{p.maritalStatus === 'Single' ? 'Never married' : p.maritalStatus === 'Other' && p.maritalOther ? `Other: ${p.maritalOther}` : p.maritalStatus}</dd></div>
         <div><dt className="inline text-soft">Family involved: </dt><dd className="inline">{p.family ? FAMILY_LABELS[p.family] : 'Not stated'}</dd></div>
         <div><dt className="inline text-soft">Looking for: </dt><dd className="inline">aged {p.preferences.ageRange.min}–{p.preferences.ageRange.max}; {p.preferences.sect.join(', ')}; {uk(p.preferences.religiosity.join(', ')).toLowerCase()}</dd></div>
       </dl>

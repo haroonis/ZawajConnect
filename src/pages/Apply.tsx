@@ -17,23 +17,26 @@ const PRACTICE: [string, string][] = [
 const PRACTICE_LABEL: Record<string, string> = {
   'Very Practicing': 'Very practising', Practicing: 'Practising', 'Somewhat Practicing': 'Somewhat practising', 'Not Practicing': 'Not currently practising',
 };
-const MARITAL: [string, string][] = [['Single', 'Never married'], ['Divorced', 'Divorced'], ['Widowed', 'Widowed']];
+const MARITAL: [string, string][] = [['Single', 'Never married'], ['Married', 'Married'], ['Divorced', 'Divorced'], ['Widowed', 'Widowed'], ['Other', 'Other']];
 const MARITAL_LABEL = Object.fromEntries(MARITAL);
 
 export interface Draft {
-  name: string; gender: '' | 'Male' | 'Female'; age: string; city: string; country: string; maritalStatus: string;
-  sect: string; religiosity: string; family: '' | FamilyInvolvement; bio: string;
+  name: string; gender: '' | 'Male' | 'Female'; age: string; city: string; country: string; maritalStatus: string; maritalOther: string;
+  sect: string; sectOther: string; religiosity: string; family: '' | FamilyInvolvement; bio: string;
   prefMin: string; prefMax: string; prefSect: string[]; prefReligiosity: string[]; prefMarital: string[];
   plan: string; slot: string; email: string; phone: string; password: string; confirm: string; adult: boolean; consent: boolean;
 }
 const EMPTY: Draft = {
-  name: '', gender: '', age: '', city: '', country: 'United Kingdom', maritalStatus: '', sect: '', religiosity: '', family: '', bio: '',
+  name: '', gender: '', age: '', city: '', country: 'United Kingdom', maritalStatus: '', maritalOther: '', sect: '', sectOther: '', religiosity: '', family: '', bio: '',
   prefMin: '', prefMax: '', prefSect: [], prefReligiosity: [], prefMarital: [],
   plan: 'Comprehensive', slot: '', email: '', phone: '', password: '', confirm: '', adult: false, consent: false,
 };
 const DRAFT_KEY = 'zc-application-draft';
 const DONE_KEY = 'zc-application-done';
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+const OTHER_MAX = 10;
+const otherError = (v: string) => (!v.trim() ? 'Please describe it in a few words.' : words(v) > OTHER_MAX ? `Please use ${OTHER_MAX} words or fewer.` : null);
+const withOther = (v: string, other: string, label = v) => (v === 'Other' && other.trim() ? `Other: ${other.trim()}` : label);
 
 function loadDraft(): Draft {
   try { const d = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null'); if (d) return { ...EMPTY, ...d.draft, password: '', confirm: '' }; } catch { /* none */ }
@@ -51,6 +54,13 @@ const Choice: React.FC<{ on: boolean; onClick: () => void; title: string; note?:
     </span>
     <span><span className="block font-normal text-[17px]">{title}</span>{note && <span className="block text-soft text-[15px] leading-snug mt-0.5">{note}</span>}</span>
   </button>
+);
+const OtherField: React.FC<{ id: string; label: string; value: string; onChange: (v: string) => void }> = ({ id, label, value, onChange }) => (
+  <div className="mt-1">
+    <label className="label" htmlFor={id}>{label}</label>
+    <input id={id} className="field" value={value} maxLength={120} autoFocus onChange={(e) => onChange(e.target.value)} />
+    <p className={`text-[14px] mt-1.5 ${words(value) > OTHER_MAX ? 'text-danger' : 'text-soft'}`}>{words(value)} of {OTHER_MAX} words</p>
+  </div>
 );
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
@@ -136,12 +146,20 @@ const STEPS: StepDef[] = [
         <div><label className="label" htmlFor="city">Town or city</label><input id="city" className="field" autoComplete="address-level2" value={d.city} onChange={(e) => set({ city: e.target.value })} /></div>
         <div><label className="label" htmlFor="country">Country</label><input id="country" className="field" autoComplete="country-name" value={d.country} onChange={(e) => set({ country: e.target.value })} /></div>
       </div>) },
-  { id: 'marital', stage: 'About you', title: () => 'Have you been married before?',
-    check: (d) => (!d.maritalStatus ? 'Please choose one.' : null),
-    body: (d, set) => <div role="radiogroup" className="grid gap-3">{MARITAL.map(([v, l]) => <Choice key={v} on={d.maritalStatus === v} onClick={() => set({ maritalStatus: v })} title={l} />)}</div> },
+  { id: 'marital', stage: 'About you', title: () => 'What is your marital status?',
+    check: (d) => (!d.maritalStatus ? 'Please choose one.' : d.maritalStatus === 'Other' ? otherError(d.maritalOther) : null),
+    body: (d, set) => (
+      <div className="space-y-4">
+        <div role="radiogroup" className="grid gap-3">{MARITAL.map(([v, l]) => <Choice key={v} on={d.maritalStatus === v} onClick={() => set({ maritalStatus: v })} title={l} />)}</div>
+        {d.maritalStatus === 'Other' && <OtherField id="marital-other" label="Please describe, in up to 10 words" value={d.maritalOther} onChange={(v) => set({ maritalOther: v })} />}
+      </div>) },
   { id: 'sect', stage: 'Your faith', title: () => 'Which tradition do you follow?',
-    check: (d) => (!d.sect ? 'Please choose one.' : null),
-    body: (d, set) => <div role="radiogroup" className="grid gap-3">{SECTS.map((v) => <Choice key={v} on={d.sect === v} onClick={() => set({ sect: v })} title={v} />)}</div> },
+    check: (d) => (!d.sect ? 'Please choose one.' : d.sect === 'Other' ? otherError(d.sectOther) : null),
+    body: (d, set) => (
+      <div className="space-y-4">
+        <div role="radiogroup" className="grid gap-3">{SECTS.map((v) => <Choice key={v} on={d.sect === v} onClick={() => set({ sect: v })} title={v} />)}</div>
+        {d.sect === 'Other' && <OtherField id="sect-other" label="Which tradition? Up to 10 words" value={d.sectOther} onChange={(v) => set({ sectOther: v })} />}
+      </div>) },
   { id: 'practice', stage: 'Your faith', title: () => 'How would you describe your practice?', sub: 'There is no right answer. This helps us find someone who shares your path.',
     check: (d) => (!d.religiosity ? 'Please choose one.' : null),
     body: (d, set) => <div role="radiogroup" className="grid gap-3">{PRACTICE.map(([v, n]) => <Choice key={v} on={d.religiosity === v} onClick={() => set({ religiosity: v })} title={PRACTICE_LABEL[v]} note={n} />)}</div> },
@@ -258,8 +276,8 @@ function Review({ d, edit }: { d: Draft; edit: (id: string) => void }) {
     ['name', 'Name', d.name],
     ['about', 'About you', `${d.gender === 'Female' ? 'Woman' : 'Man'}, ${d.age}`],
     ['home', 'Lives in', `${d.city}, ${d.country}`],
-    ['marital', 'Marital history', MARITAL_LABEL[d.maritalStatus] ?? ''],
-    ['sect', 'Faith', `${d.sect}, ${PRACTICE_LABEL[d.religiosity]?.toLowerCase() ?? ''}`],
+    ['marital', 'Marital status', withOther(d.maritalStatus, d.maritalOther, MARITAL_LABEL[d.maritalStatus] ?? '')],
+    ['sect', 'Faith', `${withOther(d.sect, d.sectOther)}, ${PRACTICE_LABEL[d.religiosity]?.toLowerCase() ?? ''}`],
     ['family', 'Family involved', fam],
     ['bio', 'In your words', d.bio],
     ['age-range', 'Spouse aged', `${d.prefMin} to ${d.prefMax}`],
@@ -374,6 +392,7 @@ const Apply: React.FC = () => {
           profile: {
             name: d.name.trim(), age: +d.age, gender: d.gender, email: d.email.trim(), phone: d.phone.trim(), city: d.city.trim(), country: d.country.trim(),
             family: d.family, sect: d.sect, religiosity: d.religiosity, maritalStatus: d.maritalStatus, bio: d.bio.trim(),
+            maritalOther: d.maritalStatus === 'Other' ? d.maritalOther.trim() : undefined, sectOther: d.sect === 'Other' ? d.sectOther.trim() : undefined,
             preferences: { ageRange: { min: +d.prefMin, max: +d.prefMax }, sect: d.prefSect, religiosity: d.prefReligiosity, maritalStatus: d.prefMarital },
           },
         }),

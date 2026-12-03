@@ -9,7 +9,7 @@ export interface Env {
 
 const SECTS = ['Sunni', 'Shia', 'Other', 'No Preference'];
 const RELIGIOSITY = ['Very Practicing', 'Practicing', 'Somewhat Practicing', 'Not Practicing'];
-const MARITAL = ['Single', 'Divorced', 'Widowed'];
+const MARITAL = ['Single', 'Married', 'Divorced', 'Widowed', 'Other'];
 const GENDERS = ['Male', 'Female'];
 const PBKDF2_ITERATIONS = 100_000; // Workers' maximum for PBKDF2
 
@@ -72,6 +72,14 @@ export function validateApplication(body: any, now = new Date()): Validated | st
   }
   if (!SECTS.includes(p.sect) || !RELIGIOSITY.includes(p.religiosity) || !MARITAL.includes(p.maritalStatus))
     return 'Please complete your faith and marital details.';
+  const other = (chosen: string, v: unknown) => {
+    if (chosen !== 'Other') return null;
+    const t = typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '';
+    return t && t.length <= 120 && words(t) <= 10 ? t : false;
+  };
+  const maritalOther = other(p.maritalStatus, p.maritalOther), sectOther = other(p.sect, p.sectOther);
+  if (maritalOther === false) return 'Please describe your marital status in up to 10 words.';
+  if (sectOther === false) return 'Please describe your tradition in up to 10 words.';
   if (!bio || words(bio) < 20 || words(bio) > 70) return 'Your bio must be between 20 and 70 words.';
   const prefs = p.preferences ?? {};
   const min = Number(prefs.ageRange?.min), max = Number(prefs.ageRange?.max);
@@ -94,7 +102,7 @@ export function validateApplication(body: any, now = new Date()): Validated | st
     slot: slotDate.toISOString(),
     profile: {
       name, age, gender: p.gender, email, phone, city, country, family: p.family,
-      sect: p.sect, religiosity: p.religiosity, maritalStatus: p.maritalStatus, bio,
+      sect: p.sect, religiosity: p.religiosity, maritalStatus: p.maritalStatus, maritalOther, sectOther, bio,
       preferences: { ageRange: { min, max }, sect, religiosity: rel, maritalStatus: mar },
     },
   };

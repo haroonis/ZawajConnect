@@ -85,6 +85,8 @@ describe('applications', () => {
     ['bad phone', { profile: { phone: 'call me' } }, /phone/],
     ['past slot', { slot: new Date(Date.now() - 86400000).toISOString() }, /hour from now/],
     ['off-menu time', { slot: futureSlot(7, '03:00') }, /not available/],
+    ['other marital without text', { profile: { maritalStatus: 'Other' } }, /marital status in up to 10 words/],
+    ['other tradition over 10 words', { profile: { sect: 'Other', sectOther: 'one two three four five six seven eight nine ten eleven' } }, /tradition in up to 10 words/],
     ['short password', { password: 'short' }, /8 characters/],
     ['bad preference', { profile: { preferences: { ageRange: { min: 40, max: 30 }, sect: [], religiosity: [], maritalStatus: [] } } }, /age range/],
   ])('rejects %s', async (_n, over, msg) => {
@@ -95,6 +97,15 @@ describe('applications', () => {
 
   it('allows the phone number to be left out', async () => {
     expect((await post('/api/applications', application({ profile: { phone: '' } }))).status).toBe(201);
+  });
+
+  it('accepts Married and Other with a short description', () => {
+    const v = validateApplication(application({ profile: { maritalStatus: 'Other', maritalOther: '  Nikah done,  awaiting rukhsati ', sect: 'Other', sectOther: 'Ibadi' } })) as any;
+    expect(v.profile.maritalOther).toBe('Nikah done, awaiting rukhsati');
+    expect(v.profile.sectOther).toBe('Ibadi');
+    const m = validateApplication(application({ profile: { maritalStatus: 'Married', maritalOther: 'ignored' } })) as any;
+    expect(m.profile.maritalStatus).toBe('Married');
+    expect(m.profile.maritalOther).toBeNull();
   });
 
   it('drops unexpected profile fields', () => {
